@@ -12,9 +12,9 @@ import { ProductModal } from "@/components/product/product-modal";
 import { CheckoutModal } from "@/components/checkout/checkout-modal";
 import Home from "@/pages/home";
 import Products from "@/pages/products";
-import ProductDetail from "@/pages/product-detail";
-import Cart from "@/pages/cart";
-import Checkout from "@/pages/checkout";
+import ProductDetail from "@/pages/product-detail.tsx";
+import Cart from "@/pages/cart.tsx";
+import Checkout from "@/pages/checkout.tsx";
 import NotFound from "@/pages/not-found";
 
 function Router() {

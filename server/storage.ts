@@ -79,6 +79,8 @@ export class MemStorage implements IStorage {
         ...cat,
         id: randomUUID(),
         productCount: 0,
+        description: cat.description || null,
+        imageUrl: cat.imageUrl || null,
       };
       this.categories.set(category.id, category);
     });
@@ -178,6 +180,17 @@ export class MemStorage implements IStorage {
         ...prod,
         id: randomUUID(),
         createdAt: new Date(),
+        description: prod.description || null,
+        originalPrice: prod.originalPrice || null,
+        imageUrl: prod.imageUrl || null,
+        categoryId: prod.categoryId || null,
+        images: prod.images || null,
+        inStock: prod.inStock ?? true,
+        stockQuantity: prod.stockQuantity ?? 0,
+        rating: prod.rating || null,
+        reviewCount: prod.reviewCount ?? 0,
+        tags: prod.tags || null,
+        featured: prod.featured ?? false,
       };
       this.products.set(product.id, product);
     });
@@ -199,7 +212,13 @@ export class MemStorage implements IStorage {
 
   async createCategory(insertCategory: InsertCategory): Promise<Category> {
     const id = randomUUID();
-    const category: Category = { ...insertCategory, id, productCount: 0 };
+    const category: Category = { 
+      ...insertCategory, 
+      id, 
+      productCount: 0,
+      description: insertCategory.description || null,
+      imageUrl: insertCategory.imageUrl || null,
+    };
     this.categories.set(id, category);
     return category;
   }
@@ -250,6 +269,17 @@ export class MemStorage implements IStorage {
       ...insertProduct, 
       id, 
       createdAt: new Date(),
+      description: insertProduct.description || null,
+      originalPrice: insertProduct.originalPrice || null,
+      imageUrl: insertProduct.imageUrl || null,
+      categoryId: insertProduct.categoryId || null,
+      images: insertProduct.images || null,
+      inStock: insertProduct.inStock ?? true,
+      stockQuantity: insertProduct.stockQuantity ?? 0,
+      rating: insertProduct.rating || null,
+      reviewCount: insertProduct.reviewCount ?? 0,
+      tags: insertProduct.tags || null,
+      featured: insertProduct.featured ?? false,
     };
     this.products.set(id, product);
     return product;
@@ -279,7 +309,7 @@ export class MemStorage implements IStorage {
 
     if (existingItem) {
       // Update quantity
-      const updatedItem = { ...existingItem, quantity: existingItem.quantity + insertCartItem.quantity };
+      const updatedItem = { ...existingItem, quantity: existingItem.quantity + (insertCartItem.quantity ?? 1) };
       this.cartItems.set(existingItem.id, updatedItem);
       return updatedItem;
     } else {
@@ -289,6 +319,8 @@ export class MemStorage implements IStorage {
         ...insertCartItem, 
         id, 
         createdAt: new Date(),
+        quantity: insertCartItem.quantity ?? 1,
+        selectedVariant: insertCartItem.selectedVariant || null,
       };
       this.cartItems.set(id, cartItem);
       return cartItem;
@@ -320,6 +352,7 @@ export class MemStorage implements IStorage {
       ...insertOrder, 
       id, 
       createdAt: new Date(),
+      status: insertOrder.status || null,
     };
     this.orders.set(id, order);
     return order;

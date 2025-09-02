@@ -13,7 +13,7 @@ export default function Products() {
   const urlParams = new URLSearchParams(location.split('?')[1] || '');
   
   const [searchQuery, setSearchQuery] = useState(urlParams.get('search') || '');
-  const [selectedCategory, setSelectedCategory] = useState(urlParams.get('category') || '');
+  const [selectedCategory, setSelectedCategory] = useState(urlParams.get('category') || 'all');
   const [sortBy, setSortBy] = useState('featured');
   const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
   const [showFilters, setShowFilters] = useState(false);
@@ -23,7 +23,7 @@ export default function Products() {
   });
 
   const selectedCategoryData = useMemo(() => {
-    return categories.find(cat => cat.slug === selectedCategory);
+    return selectedCategory !== 'all' ? categories.find(cat => cat.slug === selectedCategory) : undefined;
   }, [categories, selectedCategory]);
 
   const { data: allProducts = [], isLoading } = useQuery<ProductWithCategory[]>({
@@ -44,7 +44,7 @@ export default function Products() {
     }
 
     // Filter by category
-    if (selectedCategory && selectedCategoryData) {
+    if (selectedCategory && selectedCategory !== 'all' && selectedCategoryData) {
       filtered = filtered.filter(product => product.categoryId === selectedCategoryData.id);
     }
 
@@ -79,7 +79,7 @@ export default function Products() {
     setSelectedCategory(categorySlug);
     // Update URL without reload
     const url = new URL(window.location.href);
-    if (categorySlug) {
+    if (categorySlug && categorySlug !== 'all') {
       url.searchParams.set('category', categorySlug);
     } else {
       url.searchParams.delete('category');
@@ -120,7 +120,7 @@ export default function Products() {
             <SelectValue placeholder="All Categories" />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="">All Categories</SelectItem>
+            <SelectItem value="all">All Categories</SelectItem>
             {categories.map((category) => (
               <SelectItem key={category.id} value={category.slug}>
                 {category.name}
@@ -192,9 +192,9 @@ export default function Products() {
           <Button
             onClick={() => {
               setSearchQuery('');
-              setSelectedCategory('');
+              setSelectedCategory('all');
               handleSearch('');
-              handleCategoryChange('');
+              handleCategoryChange('all');
             }}
             data-testid="button-clear-filters"
           >
