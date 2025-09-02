@@ -1,18 +1,29 @@
 import { useState } from "react";
 import { Link, useLocation } from "wouter";
-import { Search, ShoppingCart, User, Menu, X, ChevronDown } from "lucide-react";
+import { Search, ShoppingCart, User, Menu, X, ChevronDown, LogIn, LogOut } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useCart } from "@/contexts/cart-context";
 import { useUI } from "@/contexts/ui-context";
+import { useAuth } from "@/hooks/useAuth";
 import { useQuery } from "@tanstack/react-query";
 import { api } from "@/lib/api";
 import { Category } from "@shared/schema";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 
 export function Header() {
   const [location] = useLocation();
   const [searchQuery, setSearchQuery] = useState("");
   const { cartCount } = useCart();
+  const { user, isAuthenticated, isLoading } = useAuth();
   const { 
     isMobileMenuOpen, 
     setIsMobileMenuOpen, 
@@ -110,9 +121,59 @@ export function Header() {
             </Button>
             
             {/* User Account */}
-            <Button variant="ghost" size="icon" className="hidden sm:block" data-testid="button-user">
-              <User className="h-4 w-4" />
-            </Button>
+            {isLoading ? (
+              <div className="hidden sm:block w-8 h-8 rounded-full bg-muted animate-pulse"></div>
+            ) : isAuthenticated && user ? (
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button variant="ghost" size="icon" className="hidden sm:block relative" data-testid="button-user-menu">
+                    <Avatar className="h-8 w-8">
+                      <AvatarImage 
+                        src={user.profileImageUrl || undefined} 
+                        alt={user.firstName || user.email || 'User'}
+                      />
+                      <AvatarFallback>
+                        {(user.firstName?.[0] || user.email?.[0] || 'U').toUpperCase()}
+                      </AvatarFallback>
+                    </Avatar>
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end" className="w-56">
+                  <DropdownMenuLabel data-testid="text-user-name">
+                    {user.firstName && user.lastName 
+                      ? `${user.firstName} ${user.lastName}` 
+                      : user.email || 'User'}
+                  </DropdownMenuLabel>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem asChild>
+                    <Link href="/profile" className="flex items-center cursor-pointer" data-testid="link-profile">
+                      <User className="mr-2 h-4 w-4" />
+                      <span>Profile</span>
+                    </Link>
+                  </DropdownMenuItem>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem 
+                    onClick={() => window.location.href = '/api/logout'}
+                    className="text-red-600 focus:text-red-600 cursor-pointer"
+                    data-testid="button-logout-dropdown"
+                  >
+                    <LogOut className="mr-2 h-4 w-4" />
+                    <span>Sign Out</span>
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
+            ) : (
+              <Button 
+                variant="ghost" 
+                size="sm" 
+                className="hidden sm:flex"
+                onClick={() => window.location.href = '/api/login'}
+                data-testid="button-login"
+              >
+                <LogIn className="mr-2 h-4 w-4" />
+                Sign In
+              </Button>
+            )}
             
             {/* Shopping Cart */}
             <Button

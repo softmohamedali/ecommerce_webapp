@@ -15,6 +15,7 @@ import Products from "@/pages/products";
 import ProductDetail from "@/pages/product-detail.tsx";
 import Cart from "@/pages/cart.tsx";
 import Checkout from "@/pages/checkout.tsx";
+import Profile from "@/pages/profile";
 import NotFound from "@/pages/not-found";
 
 function Router() {
@@ -25,6 +26,7 @@ function Router() {
       <Route path="/product/:id" component={ProductDetail} />
       <Route path="/cart" component={Cart} />
       <Route path="/checkout" component={Checkout} />
+      <Route path="/profile" component={Profile} />
       <Route component={NotFound} />
     </Switch>
   );
